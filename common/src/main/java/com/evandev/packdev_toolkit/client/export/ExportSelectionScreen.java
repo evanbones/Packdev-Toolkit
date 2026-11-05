@@ -3,10 +3,8 @@ package com.evandev.packdev_toolkit.client.export;
 import com.evandev.packdev_toolkit.Constants;
 import com.evandev.packdev_toolkit.client.gui.GuiUtil;
 import com.evandev.packdev_toolkit.client.gui.ScrollListWidget;
-import com.evandev.packdev_toolkit.config.ModConfig;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,12 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class ExportSelectionScreen extends Screen {
     private static final int CHECKBOX_SIZE = 10;
@@ -164,10 +157,8 @@ public class ExportSelectionScreen extends Screen {
             }
         }
 
-        if (!exportedDirs.isEmpty() && ModConfig.get().openFolderOnExport) {
-            Path exportRoot = ExportPaths.assetsRoot(Minecraft.getInstance().gameDirectory.toPath()).getParent();
-            Util.getPlatform().openUri(ExportPaths.folderToOpen(exportedDirs, exportRoot).toUri());
-        }
+        Path exportRoot = ExportPaths.assetsRoot(Minecraft.getInstance().gameDirectory.toPath()).getParent();
+        ExportPaths.openExportedFolders(exportedDirs, exportRoot);
 
         this.onClose();
     }
@@ -236,7 +227,6 @@ public class ExportSelectionScreen extends Screen {
             var resource = resourceManager.getResource(location);
             this.found = resource.isPresent();
             if (found && path.endsWith(".png")) {
-                // Loaded into our own texture so we know its size and can free it when the screen closes
                 try (InputStream in = resource.get().open()) {
                     NativeImage image = NativeImage.read(in);
                     this.imageWidth = image.getWidth();
@@ -322,9 +312,7 @@ public class ExportSelectionScreen extends Screen {
                 }
 
                 GuiUtil.drawCheckerboard(guiGraphics, x, y, THUMB_SIZE, THUMB_SIZE, 5);
-                // Animation strips are taller than wide, so only the first square frame is shown
                 int frameHeight = Math.min(asset.imageHeight, asset.imageWidth);
-                // Wide textures like entity skins keep their aspect ratio
                 int drawHeight = Math.max(1, THUMB_SIZE * frameHeight / asset.imageWidth);
                 RenderSystem.enableBlend();
                 guiGraphics.blit(asset.thumbnail, x, y + (THUMB_SIZE - drawHeight) / 2, THUMB_SIZE, drawHeight,

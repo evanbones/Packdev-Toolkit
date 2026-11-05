@@ -29,6 +29,7 @@ public class ModConfig {
     public String dataPackExportDirectory = "packdev_toolkit_data_pack";
     public String queriesExportDirectory = "packdev_toolkit_queries";
     public boolean openFolderOnExport = true;
+    public boolean openEachExportedFolder = true;
 
     public static ModConfig get() {
         if (INSTANCE == null) {
@@ -53,18 +54,6 @@ public class ModConfig {
         }
     }
 
-    private void validate() {
-        if (resourcePackExportDirectory == null || resourcePackExportDirectory.isBlank()) {
-            resourcePackExportDirectory = "packdev_toolkit_resource_pack";
-        }
-        if (dataPackExportDirectory == null || dataPackExportDirectory.isBlank()) {
-            dataPackExportDirectory = "packdev_toolkit_data_pack";
-        }
-        if (queriesExportDirectory == null || queriesExportDirectory.isBlank()) {
-            queriesExportDirectory = "packdev_toolkit_queries";
-        }
-    }
-
     public static void save() {
         try (FileWriter writer = new FileWriter(CONFIG_FILE)) {
             GSON.toJson(INSTANCE, writer);
@@ -83,7 +72,8 @@ public class ModConfig {
                 .option(createStringOption("resource_pack_export_directory", "packdev_toolkit_resource_pack", () -> get().resourcePackExportDirectory, val -> get().resourcePackExportDirectory = val))
                 .option(createStringOption("data_pack_export_directory", "packdev_toolkit_data_pack", () -> get().dataPackExportDirectory, val -> get().dataPackExportDirectory = val))
                 .option(createStringOption("queries_export_directory", "packdev_toolkit_queries", () -> get().queriesExportDirectory, val -> get().queriesExportDirectory = val))
-                .option(createBoolOption("open_folder_on_export", true, () -> get().openFolderOnExport, val -> get().openFolderOnExport = val));
+                .option(createBoolOption("open_folder_on_export", true, () -> get().openFolderOnExport, val -> get().openFolderOnExport = val))
+                .option(createBoolOption("open_each_exported_folder", true, () -> get().openEachExportedFolder, val -> get().openEachExportedFolder = val));
 
         return builder.category(general.build()).build().generateScreen(parent);
     }
@@ -104,5 +94,17 @@ public class ModConfig {
                 .binding(defaultValue, getter, setter)
                 .controller(StringControllerBuilder::create)
                 .build();
+    }
+
+    private void validate() {
+        if (resourcePackExportDirectory == null || resourcePackExportDirectory.isBlank()) {
+            resourcePackExportDirectory = "packdev_toolkit_resource_pack";
+        }
+        if (dataPackExportDirectory == null || dataPackExportDirectory.isBlank()) {
+            dataPackExportDirectory = "packdev_toolkit_data_pack";
+        }
+        if (queriesExportDirectory == null || queriesExportDirectory.isBlank()) {
+            queriesExportDirectory = "packdev_toolkit_queries";
+        }
     }
 }

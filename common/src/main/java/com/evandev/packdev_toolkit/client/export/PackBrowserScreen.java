@@ -3,7 +3,6 @@ package com.evandev.packdev_toolkit.client.export;
 import com.evandev.packdev_toolkit.Constants;
 import com.evandev.packdev_toolkit.client.gui.GuiUtil;
 import com.evandev.packdev_toolkit.client.gui.ModEditBox;
-import com.evandev.packdev_toolkit.config.ModConfig;
 import com.evandev.packdev_toolkit.platform.ModJarInfo;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
@@ -46,7 +45,6 @@ public class PackBrowserScreen extends Screen {
     private static final String NAME_LABEL = "Name";
     private static final int MIN_LEFT_WIDTH = 150;
     private static final int MIN_RENAME_BOX_WIDTH = 40;
-    // Kept between visits so a dragged divider stays where it was put
     private static int chosenLeftWidth = -1;
     private static long resizeCursor = 0L;
     final Set<String> selectedPaths = new HashSet<>();
@@ -92,6 +90,11 @@ public class PackBrowserScreen extends Screen {
         this.mod = mod;
         scanModResources();
         buildTree();
+    }
+
+    private static String formatSize(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        return String.format("%.1f KB", bytes / 1024.0);
     }
 
     Font getFont() {
@@ -205,17 +208,11 @@ public class PackBrowserScreen extends Screen {
         return Mth.clamp(width, MIN_LEFT_WIDTH, Math.max(MIN_LEFT_WIDTH, this.width - GAP * 3 - minRightWidth()));
     }
 
-    /**
-     * Just enough for the rename row: the label, a usable text box and the Rename and Save buttons.
-     */
     private int minRightWidth() {
         int rowWidth = GuiUtil.TEXT_INSET + this.font.width(NAME_LABEL) + 5 + MIN_RENAME_BOX_WIDTH + 4 + 50 + 2 + 40;
         return rowWidth + GuiUtil.PANEL_PADDING * 2;
     }
 
-    /**
-     * The gap between the panels, plus a couple of pixels of each panel's edge so it isn't fiddly to grab.
-     */
     private boolean isOverDivider(double mouseX, double mouseY) {
         int dividerX = leftPanel[0] + leftPanel[2];
         return mouseX >= dividerX - 2 && mouseX < rightPanel[0] + 2
@@ -271,7 +268,6 @@ public class PackBrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        // Widgets are rebuilt on resize, so carry over anything typed into the old ones
         String previousSearch = this.searchBox != null ? this.searchBox.getValue() : "";
         String previousName = this.renameBox != null ? this.renameBox.getValue() : this.selectedFileName;
         double previousListScroll = this.resourceListWidget != null ? this.resourceListWidget.getScrollAmount() : 0;
@@ -341,7 +337,6 @@ public class PackBrowserScreen extends Screen {
         this.addRenderableWidget(this.saveEditBtn);
 
         int editorY = rowY + 24;
-        // The box's bounds leave out its scrollbar, which sits to the right as in the file list
         int editorW = rightInnerW - GuiUtil.SCROLLBAR_GAP - GuiUtil.SCROLLBAR_WIDTH;
         this.jsonEditorBox = new JsonEditorBox(this.font, rightInnerX, editorY, editorW, footerY - 5 - editorY);
         this.addRenderableWidget(this.jsonEditorBox);
@@ -351,82 +346,6 @@ public class PackBrowserScreen extends Screen {
         this.jsonEditorBox.setScroll(previousEditorScroll);
         onSearchChanged(this.searchBox.getValue());
         this.resourceListWidget.setScroll(previousListScroll, previousListScrollX);
-    }
-
-    /**
-     * Swaps vanilla's bare scroller, drawn hanging off the box's right edge, for the same track and thumb as the
-     * file list.
-     */
-    private static class JsonEditorBox extends MultiLineEditBox {
-        private boolean draggingScrollbar = false;
-
-        JsonEditorBox(Font font, int x, int y, int width, int height) {
-            super(font, x, y, width, height, Component.literal("Select a file to edit"), Component.literal("JSON Editor"));
-        }
-
-        double getScroll() {
-            return this.scrollAmount();
-        }
-
-        void setScroll(double scroll) {
-            this.setScrollAmount(scroll);
-        }
-
-        private int scrollbarX() {
-            return this.getX() + this.width + GuiUtil.SCROLLBAR_GAP;
-        }
-
-        private boolean isOverScrollbar(double mouseX, double mouseY) {
-            return this.visible && mouseX >= scrollbarX() && mouseX < scrollbarX() + GuiUtil.SCROLLBAR_WIDTH
-                    && mouseY >= this.getY() && mouseY < this.getY() + this.height;
-        }
-
-        private void scrollToMouse(double mouseY) {
-            this.setScrollAmount(GuiUtil.scrollAmountFromMouse(mouseY, this.getY(), this.height, this.getMaxScrollAmount()));
-        }
-
-        @Override
-        public boolean isMouseOver(double mouseX, double mouseY) {
-            // So the wheel scrolls the editor over its scrollbar too
-            return super.isMouseOver(mouseX, mouseY) || isOverScrollbar(mouseX, mouseY);
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && isOverScrollbar(mouseX, mouseY)) {
-                this.draggingScrollbar = true;
-                scrollToMouse(mouseY);
-                return true;
-            }
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        @Override
-        public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-            if (this.draggingScrollbar && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                scrollToMouse(mouseY);
-                return true;
-            }
-            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-        }
-
-        @Override
-        public boolean mouseReleased(double mouseX, double mouseY, int button) {
-            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-                this.draggingScrollbar = false;
-            }
-            return super.mouseReleased(mouseX, mouseY, button);
-        }
-
-        @Override
-        protected void renderDecorations(@NotNull GuiGraphics guiGraphics) {
-            GuiUtil.drawScrollbar(guiGraphics, scrollbarX(), this.getY(), this.height, this.scrollAmount(), this.getMaxScrollAmount());
-        }
-
-        @Override
-        protected void renderBorder(@NotNull GuiGraphics guiGraphics, int x, int y, int width, int height) {
-            GuiUtil.blitSprite(guiGraphics, this.isFocused() ? GuiUtil.TEXT_FIELD_HIGHLIGHTED : GuiUtil.TEXT_FIELD, x, y, width, height);
-        }
     }
 
     TreeNode getSelectedNode() {
@@ -695,16 +614,9 @@ public class PackBrowserScreen extends Screen {
             );
         }
 
-        if (ModConfig.get().openFolderOnExport) {
-            if (!exportedAssetDirs.isEmpty()) {
-                Path exportRoot = ExportPaths.assetsRoot(this.minecraft.gameDirectory.toPath()).getParent();
-                Util.getPlatform().openUri(ExportPaths.folderToOpen(exportedAssetDirs, exportRoot).toUri());
-            }
-            if (!exportedDataDirs.isEmpty()) {
-                Path exportRoot = ExportPaths.dataRoot(this.minecraft.gameDirectory.toPath()).getParent();
-                Util.getPlatform().openUri(ExportPaths.folderToOpen(exportedDataDirs, exportRoot).toUri());
-            }
-        }
+        Path gameDir = this.minecraft.gameDirectory.toPath();
+        ExportPaths.openExportedFolders(exportedAssetDirs, ExportPaths.assetsRoot(gameDir).getParent());
+        ExportPaths.openExportedFolders(exportedDataDirs, ExportPaths.dataRoot(gameDir).getParent());
 
         this.onClose();
     }
@@ -852,7 +764,6 @@ public class PackBrowserScreen extends Screen {
         int drawWidth;
         int drawHeight;
         if (imgW <= availW && imgH <= availH) {
-            // Whole-number scaling keeps pixel art crisp
             int scale = Math.max(1, Math.min(availW / imgW, availH / imgH));
             drawWidth = imgW * scale;
             drawHeight = imgH * scale;
@@ -872,9 +783,6 @@ public class PackBrowserScreen extends Screen {
         RenderSystem.disableBlend();
     }
 
-    /**
-     * Animated textures are vertical strips of square frames, so only the first frame is previewed.
-     */
     private int previewFrameHeight() {
         int w = previewImage.getWidth();
         int h = previewImage.getHeight();
@@ -900,11 +808,6 @@ public class PackBrowserScreen extends Screen {
         return selectedFileSize >= 0 ? formatSize(selectedFileSize) : "";
     }
 
-    private static String formatSize(long bytes) {
-        if (bytes < 1024) return bytes + " B";
-        return String.format("%.1f KB", bytes / 1024.0);
-    }
-
     void renderTreeGuides(GuiGraphics guiGraphics, TreeNode node, int startX, int startY, int rowHeight) {
         if (node.parent == null || node.parent == treeRoot) {
             return;
@@ -919,7 +822,6 @@ public class PackBrowserScreen extends Screen {
                 continue;
             }
 
-            // Lines up with the centre of the parent's checkbox
             int connectorX = startX + depth * TreeEntry.INDENT - 6;
             boolean hasContinuation = hasFollowingSiblingAtDepth(ancestor);
 
@@ -1026,5 +928,76 @@ public class PackBrowserScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    private static class JsonEditorBox extends MultiLineEditBox {
+        private boolean draggingScrollbar = false;
+
+        JsonEditorBox(Font font, int x, int y, int width, int height) {
+            super(font, x, y, width, height, Component.literal("Select a file to edit"), Component.literal("JSON Editor"));
+        }
+
+        double getScroll() {
+            return this.scrollAmount();
+        }
+
+        void setScroll(double scroll) {
+            this.setScrollAmount(scroll);
+        }
+
+        private int scrollbarX() {
+            return this.getX() + this.width + GuiUtil.SCROLLBAR_GAP;
+        }
+
+        private boolean isOverScrollbar(double mouseX, double mouseY) {
+            return this.visible && mouseX >= scrollbarX() && mouseX < scrollbarX() + GuiUtil.SCROLLBAR_WIDTH
+                    && mouseY >= this.getY() && mouseY < this.getY() + this.height;
+        }
+
+        private void scrollToMouse(double mouseY) {
+            this.setScrollAmount(GuiUtil.scrollAmountFromMouse(mouseY, this.getY(), this.height, this.getMaxScrollAmount()));
+        }
+
+        @Override
+        public boolean isMouseOver(double mouseX, double mouseY) {
+            return super.isMouseOver(mouseX, mouseY) || isOverScrollbar(mouseX, mouseY);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && isOverScrollbar(mouseX, mouseY)) {
+                this.draggingScrollbar = true;
+                scrollToMouse(mouseY);
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        @Override
+        public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+            if (this.draggingScrollbar && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                scrollToMouse(mouseY);
+                return true;
+            }
+            return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+
+        @Override
+        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                this.draggingScrollbar = false;
+            }
+            return super.mouseReleased(mouseX, mouseY, button);
+        }
+
+        @Override
+        protected void renderDecorations(@NotNull GuiGraphics guiGraphics) {
+            GuiUtil.drawScrollbar(guiGraphics, scrollbarX(), this.getY(), this.height, this.scrollAmount(), this.getMaxScrollAmount());
+        }
+
+        @Override
+        protected void renderBorder(@NotNull GuiGraphics guiGraphics, int x, int y, int width, int height) {
+            GuiUtil.blitSprite(guiGraphics, this.isFocused() ? GuiUtil.TEXT_FIELD_HIGHLIGHTED : GuiUtil.TEXT_FIELD, x, y, width, height);
+        }
     }
 }

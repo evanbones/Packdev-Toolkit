@@ -9,6 +9,8 @@
   "config.packdev_toolkit.option.queries_export_directory.desc": "The directory that query dumps are written to. Can be relative to the game directory or an absolute path (e.g. C:/Minecraft/queries).",
   "config.packdev_toolkit.option.open_folder_on_export": "Open Folder on Export",
   "config.packdev_toolkit.option.open_folder_on_export.desc": "Whether to automatically open the export folder in your file manager (File Explorer/Finder) after extracting or exporting files.",
+  "config.packdev_toolkit.option.open_each_exported_folder": "Open Each Exported Folder",
+  "config.packdev_toolkit.option.open_each_exported_folder.desc": "When an export writes files to more than one folder, open every one of those folders. If disabled, only the deepest folder they all share is opened.",
   "key.categories.packdev_toolkit": "Packdev Toolkit",
   "key.packdev_toolkit.export": "Export Hovered Asset/Recipe",
   "key.packdev_toolkit.copy_translation_key": "Copy Translation Key",
