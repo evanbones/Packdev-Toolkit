@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/evanbones/Packdev-Toolkit",
+    "sources": "https://github.com/evanbones/Packdev-Toolkit"
+  },
+  "license": "${license}",
+  "icon": "${mod_id}.png",
+  "environment": "*",${access_widener}
+  "entrypoints": {
+    "main": [
+      "com.evandev.packdev_toolkit.fabric.PackdevToolkitFabric"
+    ],
+    "client": [
+      "com.evandev.packdev_toolkit.fabric.PackdevToolkitFabricClient"
+    ],
+    "modmenu": [
+      "com.evandev.packdev_toolkit.fabric.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "yet_another_config_lib_v3": ">=${yacl_version}"
+  },
+  "suggests": {
+    "${recipe_viewer}": "*"
+  }
+}

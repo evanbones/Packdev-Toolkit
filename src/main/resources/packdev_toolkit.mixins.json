@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.evandev.packdev_toolkit.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "client.KeyMappingAccessor"${version_mixins}
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

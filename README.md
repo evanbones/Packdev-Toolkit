@@ -9,15 +9,15 @@ dump lang entries, search datapacks, and copy item IDs: all without leaving the 
 ## Requirements
 
 - [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl).
-- [EMI](https://modrinth.com/mod/emi) (optional).
-    - When present, exporting and translation-key-copying work on any hovered item/recipe in EMI.
+- [EMI](https://modrinth.com/mod/emi) (1.21.1) or [Reliable Recipe Viewer](https://modrinth.com/mod/rrv) (26.1+) (optional).
+    - When present, exporting and translation-key-copying work on any hovered item/recipe in the recipe viewer.
 - [Fabric API](https://modrinth.com/mod/fabric-api) (Fabric).
 
 ## Features
 
-### Export hovered asset/recipe (`O`)
+### Export hovered asset/recipe (`O`, or `I` on 26.2+)
 
-Press the export key (default: **`O`**) to pull whatever you're looking at into a checklist screen, where you pick which
+Press the export key (default: **`O`**, or **`I`** on 26.2+) to pull whatever you're looking at into a checklist screen, where you pick which
 files to copy into your export folder:
 
 ![Texture Extraction](https://raw.githubusercontent.com/evanbones/Packdev-Toolkit/refs/heads/1.21.1/images/extraction_screen.png)
@@ -25,14 +25,14 @@ files to copy into your export folder:
 - **Looking at a block**: grabs every texture used by its current block model (including block entities like chests).
 - **Looking at an entity**: grabs its texture.
 - **Holding an item**: grabs the item's texture(s).
-- **Hovering an item in EMI**: same as holding it.
-- **Hovering a recipe in EMI's recipe viewer**: saves the recipe straight to a datapack JSON file (singleplayer
+- **Hovering an item in EMI/RRV**: same as holding it.
+- **Hovering a recipe in EMI/RRV**: saves the recipe straight to a datapack JSON file (singleplayer
   only).
 
 ![Recipe Extraction](https://raw.githubusercontent.com/evanbones/Packdev-Toolkit/refs/heads/1.21.1/images/recipe_extraction.png)
 
 Hold **Shift** while pressing the export key to instead grab the raw JSON definitions (blockstate + block model, or
-item model) instead of the PNG textures.
+item model, plus the item definition on 26.1+) instead of the PNG textures.
 
 ![Blockstate Extraction](https://raw.githubusercontent.com/evanbones/Packdev-Toolkit/refs/heads/1.21.1/images/blockstate_extraction.png)
 
@@ -41,8 +41,8 @@ folder is opened for you automatically.
 
 ### Copy translation key (`J`)
 
-Press the copy key (default: **`J`**) while looking at a block/entity, holding an item, or hovering an item in EMI to
-copy its lang entry to your clipboard:
+Press the copy key (default: **`J`**) while looking at a block/entity, holding an item, or hovering an item in
+EMI/RRV to copy its lang entry to your clipboard:
 
 ```json
 "item.minecraft.diamond": "Diamond"
@@ -56,7 +56,7 @@ With [Item Descriptions](https://modrinth.com/mod/item-descriptions) loaded, you
 expected format.
 
 Press the export description key (default: **`Z`**) while looking at a block/entity, holding an item, or hovering an
-item/tag in EMI to automatically append its description lang key to your resource pack's `en_us.json` file.
+item/tag in EMI/RRV to automatically append its description lang key to your resource pack's `en_us.json` file.
 
 This automatically merges with your existing `en_us.json` if it exists, without overwriting other entries.
 
@@ -80,6 +80,7 @@ open the exported JSON file in your `queries` folder.
 | `/export biomes`                     | All registered biomes (as a JSON file in your queries folder) |
 | `/export structures`                 | All registered structures (as a JSON file)                    |
 | `/export configured_features`        | All registered configured features (as a JSON file)           |
+| `/export features`                   | All registered features (26.3+, replaces `configured_features`) |
 | `/export placed_features`            | All registered placed features (as a JSON file)               |
 | `/export registry <registry_id>`     | All entries in any registry (as a JSON file)                  |
 | `/export tag <registry_id> <tag_id>` | All entries inside a specific tag (as a JSON file)            |
@@ -93,7 +94,7 @@ the matching file IDs to a JSON file in your export folder (`queries/` subfolder
 | Command                                   | Searches                                                      |
 |-------------------------------------------|---------------------------------------------------------------|
 | `/query find_item_in_loot <item>`         | `loot_table` and `loot_modifiers` JSON for the item ID        |
-| `/query find_block_in_features <block>`   | `worldgen/configured_feature` JSON for the block ID           |
+| `/query find_block_in_features <block>`   | `worldgen/configured_feature` (`worldgen/feature` on 26.3+) JSON for the block ID |
 | `/query find_block_in_structures <block>` | `.nbt` structure files whose block palette contains the block |
 
 Useful for answering "which loot tables have this?" or "which structures use this block?" without manually searching
